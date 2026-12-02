@@ -4,9 +4,10 @@ Use this list before recommending an offer.
 
 ## Price
 - [ ] Total for **all** passengers, with currency
-- [ ] Checked bag fee added if not included
+- [ ] Checked bag fee added when it is known and not included, else "à vérifier"
 - [ ] Seat selection / payment / service fees noted
-- [ ] Same fare checked on at least two sources when possible
+- [ ] Same fare compared across connectors when two or more answer (say when there is only one source)
+- [ ] Prices given by the user labelled "relevé par vous"
 
 ## Itinerary
 - [ ] Stops and layover duration (under 1h30 international = tight; over 8h = long)

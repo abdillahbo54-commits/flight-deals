@@ -1,5 +1,24 @@
 # Changelog
 
+## 2.0.0 — 2026-12-02
+
+The terms of several travel websites restrict automated access without
+written permission. The skill no longer reads them.
+
+### Removed
+- Browser searches on Skyscanner and Google Flights, their step-by-step
+  procedures, and every browser source (Trip.com, Kayak, Agoda, airline
+  sites).
+- Comparison and demo images built from website results.
+
+### Changed
+- Prices come only from the flight connectors installed in the agent, or from
+  figures the user gives (labelled "relevé par vous").
+- No search links or deep links to travel websites. When the user wants to
+  check a website, the skill gives one copyable trip line.
+- Flexible dates: at most 5 date combinations.
+- New banner and READMEs.
+
 ## 1.12.1 — 2026-11-10
 
 ### Changed

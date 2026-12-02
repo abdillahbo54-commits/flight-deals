@@ -1,22 +1,45 @@
 ---
 name: flight-deals
-description: Find the cheapest and best flights in one exchange, with no setup. Use when the user asks for flights, airfare, cheap flights, plane tickets, cheapest dates, a price comparison, a price alert or a full trip cost, in any language (e.g. "vol pas cher", "billet d'avion", "vol Casablanca Paris en décembre", "cheap flights London to Dubai"). Several flight comparators in one skill. Queries every available flight connector (lastminute.com, eDreams, Expedia…) and, with a browser, Skyscanner and Google Flights, then shows the same flights side by side with each source's total price. Compact top-5 table, never invents a price, never books without explicit approval.
+description: Find and compare flights in one exchange, with no setup. Use when the user asks for flights, airfare, cheap flights, plane tickets, cheapest dates, a price comparison, a price alert or a full trip cost, in any language (e.g. "vol pas cher", "billet d'avion", "vol Casablanca Paris en décembre", "cheap flights London to Dubai"). Queries every flight connector installed in the agent (lastminute.com, Expedia, eDreams…) and shows a compact top-5 table with each source's price. Does not scrape travel websites. Never invents a price, never books without explicit approval.
 ---
 
-# Flight Deals — find the best flights (v1.12)
+# Flight Deals — find the best flights (v2.0)
 
 Goal: a beginner types "vol Casablanca Paris en décembre" and gets a clear
-table **in one exchange**. Reliability first: every price comes from a tool,
-nothing is booked without a clear yes.
+table **in one exchange**. Reliability first: every price comes from a flight
+connector or from the user, nothing is booked without a clear yes.
 
 References (read only when needed):
 - `references/iata-codes.md` — city and airport codes
-- `references/sources.md` — sources, Google Flights browser procedure
+- `references/sources.md` — connectors, and what to do without them
 - `references/comparison-checklist.md` — real-total-price rules
 - `references/price-alerts.md` — price tracking
 - `references/regional-tips.md` — tips by region (peaks, bags, alternate airports, hubs)
 
 Reply in the user's language.
+
+## Where prices come from (strict)
+
+1. **Flight connectors** installed in the agent (official tools such as
+   `search_flights`). This is the only automatic source.
+2. **Figures the user gives** from their own search (typed or pasted). Label
+   them "relevé par vous" and never present them as checked by you.
+
+**Never use a browser, a fetch tool, a script or any automation on travel
+websites** (comparators, online agencies, airline sites) to search or read
+prices: their terms often forbid it without written permission. Do not build
+search links or deep links to those sites either. If the user asks for it,
+say so in one sentence and give the **self-check line** instead.
+
+**Self-check line** (the user searches, you help): one line to copy, with the
+trip and nothing else.
+
+> CMN → PAR · 18/12 → 28/12 · 2 adultes, 1 enfant (9 ans) · économique
+
+Name the sites they can open themselves (a comparator, the airline). The only
+link you may write yourself is the Google Flights home page,
+`https://www.google.com/travel/flights`. If they paste prices back, add them
+to the comparison, labelled "relevé par vous".
 
 ## 1. Quick mode (default)
 
@@ -65,7 +88,7 @@ any order, for example:
 | **Other** | |
 | "du 18 au 28 décembre", "18/12 → 28/12" | exact dates, no ±3 days |
 | "business", "premium" | cabin |
-| "avec bagage", "23 kg", "valise en soute" | checked bag needed: add bag cost to the total |
+| "avec bagage", "23 kg", "valise en soute" | checked bag needed: add the bag cost when it is known, else write "à vérifier" |
 
 
 Prices are always the **total for all passengers**: say "total for 2
@@ -73,8 +96,10 @@ adults" in the header line.
 
 Apply the filters to the results, not by guessing: if a tool has a filter
 parameter (stops, cabin, passenger ages), use it; otherwise filter the rows it
-returned and say how many were removed. If a filter leaves no result, say so
-and show the closest options (e.g. "no direct flight; best with 1 stop").
+returned and say how many were removed. Check the stops of **each leg**: a
+filter can let a round trip with one connecting leg through. If a filter
+leaves no result, say so and show the closest options (e.g. "no direct
+flight; best with 1 stop").
 
 Stopover: some airlines run stopover programmes (a free or cheap stay in their
 hub). Mention it only as something to check on the airline's site; never
@@ -108,33 +133,15 @@ Check silently which tools exist, then query in parallel (same turn):
    **Ask each tool for 5 results** (`max_results=5`, `limit=5`…): some tools
    require showing every row they return, so asking for 5 keeps the table
    compact without breaking their rules. More rows only on request.
-2. **Browser sources** — only if a browser tool (Claude in Chrome or
-   equivalent) is connected:
-   - **Skyscanner** (fast: one URL, no form). Procedure:
-     `references/sources.md` § Skyscanner.
-   - **Google Flights** (form only; a `?q=` URL opens the home page without
-     searching). Procedure: `references/sources.md` § Google Flights.
+2. **Flexible dates**: the requested dates first, then a few other
+   combinations within ±3 days, **at most 5 date combinations** in total.
+   Say which dates were searched.
+3. **Web search** (the search tool) only for route facts (airlines, baggage
+   rules, season). Never take prices from snippets or pages.
 
-   **Always check both, without being asked**, on every search, whenever a
-   browser is connected: Skyscanner first (one URL, fast), then Google
-   Flights. Run them right after launching the connector queries. The
-   comparison across sources is part of the answer, not an option.
-   Skip a browser source only if it is blocked (captcha, consent wall,
-   error) or no browser exists, and say which.
-
-   **Which dates to check in the browser** (flexible dates): the dates the
-   user asked for **and** the most interesting date combination the
-   connectors found (lowest total, or the only direct option), if
-   different. At most these 2 date combinations per browser source, to keep
-   the search fast. State which dates each source covered.
-
-   Whenever a browser source is not checked, **say why** in the sources line,
-   with one of:
-   - "Google Flights: not checked (no browser connected)";
-   - "Google Flights: not checked (captcha / consent / error: …)".
-   The same wording applies to Skyscanner.
-3. **Web search** only for route facts (airlines, baggage rules, season).
-   Never take prices from snippets.
+**No flight connector installed**: say so in one line, name one the user can
+add (e.g. lastminute.com), and give the self-check line. Do not search for
+prices another way.
 
 ### Robustness
 
@@ -147,11 +154,11 @@ Check silently which tools exist, then query in parallel (same turn):
 - **Region-locked tools** (e.g. `GEOFENCING_ERROR`, "not available for your
   location"): do not retry. Say it is unavailable **from the user's region,
   not a temporary outage**, and continue with the other sources.
-- Login wall, captcha, bot check or consent wall you cannot decline: stop on
-  that source, say so, move on. **Never bypass** connections, captchas or
-  site protections, and never ask the user for passwords.
-- If every source fails, say so plainly and give the user the Google Flights
-  home page to search themselves. Never fill the gap with estimated prices.
+- A tool that asks for a login the user has not done, or answers with a
+  captcha or a block: stop on that source, say so, move on. **Never bypass**
+  connections, captchas or protections, and never ask the user for passwords.
+- If every source fails, say so plainly and give the self-check line. Never
+  fill the gap with estimated prices.
 
 ## 3. Group and rank
 
@@ -164,11 +171,11 @@ Check silently which tools exist, then query in parallel (same turn):
    **If a tool forbids rankings or opinions** (lastminute.com does), do not
    write "cheapest / best" for its rows. Give **facts** instead: which rows
    are direct, total durations, long or overnight layovers, odd arrival
-   airports (e.g. XNB = a bus terminal, not an airport), bags unknown.
-   This applies **everywhere in the answer**, including the opening summary:
-   write "only direct round trip found, 1849,86 €", never "the lowest total
-   I found" about that tool's offers. Comparing the same flight across
-   sources (section 4, comparison table) is a fact and stays allowed.
+   airports (a bus terminal is not an airport), bags unknown. This applies
+   **everywhere in the answer**, including the opening summary: write "only
+   direct round trip found: <price>", never "the lowest total I found" about
+   that tool's offers. Comparing the same flight across sources (section 4,
+   comparison table) is a fact and stays allowed.
 3. Apply `references/regional-tips.md` (general rules + the route's region):
    peaks, baggage, alternate airports, hub connections.
 4. **Match the same flight across sources**: same airline (or operating
@@ -178,11 +185,10 @@ Check silently which tools exist, then query in parallel (same turn):
 ## 4. Present
 
 **Compact first**: **at most 5 rows per table** and at most 3 tables (main
-results, flexible dates, source comparison). For flexible dates, show the 5
-date combinations with the lowest total; the rest only on request ("full
-list"). If a tool requires showing every row it returns, ask it for fewer
-rows (one call per date combination with 1 result each, then keep 5).
-The picks (lowest total, fastest or direct, a
+results, flexible dates, source comparison). For flexible dates, show at most
+3 of the date combinations searched (the requested one first), say how many
+were searched, and give the others on request. If a tool requires showing
+every row it returns, ask it for fewer rows. The picks (lowest total, fastest or direct, a
 trap to avoid) go in "En bref" at the top, not after the tables. Give the
 search date in the header and "les prix changent vite" once, in the
 sources line.
@@ -192,32 +198,27 @@ The user must get the essential in 5 seconds: plain words, short lines,
 details after.
 
 1. **Header**, one sentence: route, date(s), travellers, what prices include
-   (bags or not), and the search level (Pro). If no browser was connected
-   when the search started, say it here ("navigateur non connecté :
-   comparaison limitée aux connecteurs") and offer once, at the end of the
-   sources line, to redo the comparison when it is connected.
+   (bags or not) and which sources answered. If only one did, say so ("une
+   seule source : <name>").
 2. **"En bref"**, at most 3 lines, one option per line, in plain words:
-   what it is, the total price with its source (and seller for an agency),
-   the duration, and the one thing to know. Typical lines: the lowest total
-   found, the fastest or direct option, and one option to avoid if there is
-   a trap. Example:
-   - Le moins cher avec valises : Qatar Airways, 983 € (Skyscanner), 17 h 25
-     avec 9 h d'escale à Doha.
-   - Le plus rapide : Royal Air Maroc direct, 1 091 € (agence lol.travel),
-     7 h 45, départ à 1 h 30 du matin.
-   - À éviter : Etihad arrive dans une gare routière, pas à l'aéroport.
+   what it is, the total price with its source, the duration, and the one
+   thing to know. Typical lines:
+   - Direct : <compagnie>, <prix> sur <source>, <durée>, départ à <heure>.
+   - 1 escale : <compagnie>, <prix> sur <source>, <durée> dont <attente> à
+     <ville>.
+   - À éviter : arrivée dans une gare routière, pas à l'aéroport.
    A tool that forbids rankings (lastminute.com) never gets a superlative
-   label here: if its offer is the lowest, write the facts only
-   ("Qatar Airways, 17 h 25 : 1084,88 € sur lastminute.com").
-3. **One main table** (max 5 rows): the source comparison (same basis), or
-   the only table if one source answered. Pro: when bags matter, add the
-   real-total column or table here, still max 3 tables in total.
+   label here: write the facts only.
+3. **One main table** (max 5 rows): the source comparison if 2+ sources
+   answered. If only one answered, the main table is that tool's own table
+   (its headers, its links); do not add a second copy.
 4. **The tool's own table** (e.g. lastminute.com) under a small heading
-   ("Détail lastminute.com"), untouched, as its rules require.
+   ("Détail lastminute.com"), untouched, as its rules require (only when
+   step 3 was a comparison).
 5. **"À savoir"**: at most 3 short bullets, only what changes the decision.
-   Then **one sources line** ("Sources : lastminute.com, Skyscanner, Kayak,
-   Google Flights · Trip.com non vérifié (0 vol) · Expedia indisponible dans
-   votre région") and the tracking-link notice in one sentence.
+   Then **one sources line** ("Sources : lastminute.com · Expedia
+   indisponible dans votre région") and the tracking-link notice in one
+   sentence.
 6. The tool's booking call-to-action, if it requires one.
 7. The tool's mandatory offer, if any (lastminute.com: re-sort by
    "recommandé").
@@ -226,24 +227,21 @@ details after.
    between: no recap, no "En résumé", no repeated price. If you feel the
    need to sum up, it belongs in "En bref" at the top.
 
-Plain words: say "gare routière" not "XNB", "1 h 30 du matin" not "01:30"
-when it matters, "billets séparés" not "self-transfer". Never repeat a fact
-already given in "En bref".
+Plain words: say "gare routière" not an airport code, "1 h 30 du matin" not
+"01:30" when it matters, "billets séparés" not "self-transfer". Never repeat
+a fact already given in "En bref".
 
-
-Question rule (step 9): a single question about a single
-   thing, the one most likely to change the real price (usually the checked
-   bag, or exact dates if the user gave only a month). Never two questions
-   joined by "and" / "et".
+Question rule (step 9): a single question about a single thing, the one most
+likely to change the real price (usually the checked bag, or exact dates if
+the user gave only a month). Never two questions joined by "and" / "et".
 
 **No summary or repeated conclusion** anywhere after the tables: say each
 fact once.
 
-**Several dates from one tool** (flexible dates, calendar confirmation):
-keep the tool's own table and headers. Put a short date line above each small
-table ("**Sam. 19 déc.**"), at most 3 dates; never write the date into the
-tool's cells (e.g. not "Transavia (19 déc.)") and keep the tool's row
-numbers. Other dates go only in the comparison table.
+**Several dates from one tool** (flexible dates): keep the tool's own table
+and headers. Put a short date line above each small table ("**Sam. 19
+déc.**"), at most 3 dates; never write the date into the tool's cells and
+keep the tool's row numbers.
 
 Settings line format, in the user's language:
 
@@ -271,33 +269,19 @@ condensed table. In particular for lastminute.com `search_flights`:
 If two tools impose different headers, use one table per source rather than
 breaking either tool's rules.
 
-### Source comparison (always, when 2+ sources answered)
+### Source comparison (when 2+ sources answered)
 
-After the main table, add a short **comparison table** for the flights found
-on at least two sources (up to 5 rows), with the **total for all
-travellers** from each source:
+A short **comparison table** for the flights found on at least two sources
+(up to 5 rows), with the **total for all travellers** from each source:
 
-(Example with real totals from a CMN → DXB test, 6 Nov 2026.)
-
-| Flight | lastminute.com | Skyscanner | Google Flights |
+| Flight | lastminute.com | Expedia | Relevé par vous |
 |---|---|---|---|
-| Qatar Airways 13:00 · 1 stop | 1082,40 € | 976 € | 1 066 € |
-| Royal Air Maroc 01:30 · direct | 1202,21 € | 1 085 € | 1 222 € |
+| <airline> <time> · <stops> | <price> | <price> | <price or —> |
 
+- One column per source that answered; the last column only when the user
+  gave figures.
 - Copy each price exactly as that source shows it; "—" when not found.
-- Facts only: no "best deal" wording. One line under it may state the
-  lowest total per flight ("Qatar 13:00: lowest on Skyscanner, 976 €").
-- Browser prices: report the **total for all travellers** (Skyscanner shows
-  per-person and total; Google Flights shows the total for the selected
-  passengers: check the page wording). Never multiply a per-person price
-  yourself if the site gives a total.
-- Give each browser source's results page URL as its link. If the browser
-  tool hides or redacts the URL (e.g. Google Flights `tfs=REDACTED`), do not
-  rebuild it: leave the results tab open and say "results page left open in
-  your browser" instead of a link.
-- **Ignore sponsored rows** ("Sponsorisé", "Sponsored", "Publicité par…",
-  "Ad"): they often show a different price for the same flight. Use only the
-  organic results; if you mention an ad, label it as an ad.
+- Facts only: no "best deal" wording.
 
 ### Transparency on links
 
@@ -305,12 +289,11 @@ Booking links from connectors may contain **tracking or affiliate
 parameters**. Say so once, in one line under the table ("Booking links come
 from the partner sites and may include tracking parameters"). Never remove
 or alter them (the tools require unmodified URLs); if the user prefers a
-link without tracking, point them to the airline's own site or the Google
-Flights results page instead.
+link without tracking, suggest they open the airline's website themselves.
 
 ## 5. Optional extensions (offer in one line, do on request)
 
-- **Hotels / packages** for a full trip cost.
+- **Hotels / packages** for a full trip cost, through hotel connectors.
 - **Price tracking** via a scheduled task (`references/price-alerts.md`).
 - **Save the shortlist** to a Sheet / Doc / Notion page / markdown file.
 - **Calendar hold** on the chosen dates.
@@ -321,24 +304,26 @@ Flights results page instead.
   passport or login details.
 - **Never invent** a price, schedule or availability. Every price shows its
   source; if a price is "from" or excludes bags, say so.
+- **Never automate travel websites** (see "Where prices come from").
 - Say "cheapest found", never "cheapest anywhere".
-- Do not read or reuse the user's personal data shown on a site (tracked
-  prices, history, saved trips) unless they ask.
 - Facts and trade-offs, no sales pressure.
 
 ## Example
 
 User: "vol Casablanca Paris en décembre"
 
-> Searched CMN → PAR (all Paris airports), 18 → 28 Dec 2026, 1 adult,
-> economy, round trip, ±3 days. Searched at 14:05.
+> CMN → PAR (all Paris airports), 18 → 28 Dec 2026, 1 adult, economy, round
+> trip, ±3 days, bags not included. One source: lastminute.com, searched at
+> 14:05.
 >
-> | Airline | Route | Times (out) | Duration | Stops | Price | Source | Link |
-> |---|---|---|---|---|---|---|---|
-> | … | CMN–ORY | 05:50 · 18:15 | 3h05 | direct | … | … | … |
+> **En bref**
+> - Direct: <airline>, <price> on lastminute.com, <duration>.
 >
-> Cheapest: … · Fastest: … · Best balance: …
-> Expedia: unavailable (Unknown error). Booking links may include tracking
-> parameters. Fares move quickly.
+> *(the tool's own table, untouched)*
+>
+> Sources: lastminute.com · Expedia unavailable from your region. Booking
+> links may include tracking parameters. Fares move quickly.
+>
+> *(booking call-to-action, re-sort offer, settings line)*
 >
 > Exact dates, or a checked bag needed?

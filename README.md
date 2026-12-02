@@ -1,72 +1,45 @@
-<p align="center"><img src="assets/banner.png" alt="Flight Deals: several flight comparators in one skill" width="100%"></p>
+<p align="center"><img src="assets/banner.png" alt="Flight Deals: find flights in one message with your flight connectors" width="100%"></p>
 
 # Flight Deals
 
-**Several flight comparators in one skill.** One message searches
-lastminute.com, Skyscanner, Google Flights and every other flight tool your
-agent has, then shows **the same flights side by side** with each site's
-total price. No more opening five tabs.
+**Find flights in one message.** The skill queries every flight connector your
+agent has (lastminute.com, Expedia, eDreams…) and answers with one short,
+readable table: each price with its source.
 
-An agent skill for Claude (and any agent that reads `SKILL.md`). It compares
-the real total price and **never invents a price**.
+An agent skill for Claude (and any agent that reads `SKILL.md`). It **never
+invents a price** and **never scrapes travel websites**.
 
-🇫🇷 [Lire en français](README.fr.md) · ⭐ [Flight Deals Pro on Agensi](https://www.agensi.io/skills/flight-deals-pro) — bags, sellers, cheapest days, group meeting point, EU261
+🇫🇷 [Lire en français](README.fr.md) · ⭐ [Flight Deals Pro on Agensi](https://www.agensi.io/skills/flight-deals-pro) — real total with bags, date comparison, group meeting point, EU261
 
 ```bash
 npx skills add abdillahbo54-commits/flight-deals --skill flight-deals
 ```
 
-## See it in action
+## What you need
 
-<p align="center"><img src="assets/compare.png" alt="Same 5 flights Casablanca to Dubai compared on lastminute.com, Skyscanner and Google Flights, real totals for 3 travellers" width="100%"></p>
+At least one **flight connector** installed in your agent (for example the
+lastminute.com connector). Without one, the skill cannot search: it says so
+and gives you a one-line summary of your trip to paste into the site of your
+choice.
 
-*One sentence, three comparators: the same flight was up to 137 € cheaper
-depending on the site (real totals, 6 Nov 2026).*
-
-<details>
-<summary>Another example: Casablanca → Paris (text)</summary>
-
-> **You:** vol Casablanca Paris en décembre
->
-> **Agent:** Searched CMN → PAR (all Paris airports), 18 → 28 Dec 2026,
-> 1 adult, economy, round trip. Source: Google Flights, searched 6 Nov 2026.
->
-> | Airline | Route | Departures | Duration | Stops | Price |
-> |---|---|---|---|---|---|
-> | Transavia | CMN–ORY | 05:50 · 18:15 | 3h05 | direct | 196 € |
-> | TAP Air Portugal | CMN–ORY | 10:50 | 9h50 | 1 (Lisbon) | 264 € |
-> | Air France | CMN–CDG | 05:00 · 15:35 · 18:05 | 3h10 | direct | 268 € |
-> | Air France | CMN–CDG | 10:25 | 3h10 | direct | 270 € |
-> | Royal Air Maroc | CMN–CDG | 01:55 · 07:10 | 3h05 | direct | 307 € |
->
-> **Cheapest:** Transavia 196 € (checked bag not included in the price shown).
->
-> **Best balance:** Air France 268 €, direct, three departure times.
->
-> Fares move quickly. Need a checked bag?
-
-</details>
-
-*Real search from the author's test run; prices change, your results will
-differ.* Same-price flights that differ only by time are grouped on one line.
+How many sources you compare depends on the connectors you install and on
+what is available in your region.
 
 ## Why this skill
 
-- **All comparators at once.** Connectors (lastminute.com, eDreams,
-  Expedia…) plus Skyscanner and Google Flights in the browser, in one
-  answer. In our test, the same Qatar Airways flight cost 1082,40 € on
-  lastminute.com and 976 € on Skyscanner (3 travellers, 6 Nov 2026).- **One message is enough.** Origin, destination and month → results. It asks
+- **One message is enough.** Origin, destination and month → results. It asks
   at most one question, after showing the flights.
-- **Never invents a price.** Every price comes from a real tool, with its
-  source and search time. No source available? It says so.
+- **Official sources only.** Prices come from your connectors, or from figures
+  you give it yourself (labelled as such).
+- **Never invents a price.** Every price has its source and search time. No
+  source available? It says so.
 - **Never books for you.** You get the booking link and decide.
-- **Real total price.** Bags, fees, long layovers and self-transfer risks
-  are flagged.
+- **Honest about what is missing.** Unknown bag fees are marked "to check";
+  long layovers and separate-ticket risks are flagged.
 - **Compact and readable.** Top 5 first, full list on request.
 - **Multilingual.** Answers in your language (French, English, Arabic…).
-- **Works worldwide.** Regional tips for Europe, Maghreb, North America,
-  Gulf, Africa, Asia, Latin America and Oceania: peak periods, baggage,
-  alternate airports, hub connections.
+- **Regional tips.** Europe, Maghreb, North America, Gulf, Africa, Asia, Latin
+  America and Oceania: peak periods, baggage, alternate airports, hubs.
 
 ## Install
 
@@ -92,7 +65,7 @@ On claude.ai: zip the `skills/flight-deals` folder and upload it in
 - "vol Casablanca Paris en décembre"
 - "Cheap flights London to Dubai in March"
 - "Billet d'avion pas cher Bruxelles – Nador cet été, 2 adultes, bagage 23 kg"
-- "Cheapest dates to fly to Lisbon this summer?"
+- "Flights to Lisbon around 12 July, direct only"
 - "Alert me if Paris → Bangkok drops under 500 €"
 - "Flight + hotel for 5 nights in Istanbul in June"
 
@@ -117,8 +90,8 @@ Examples:
 - *"Paris to Bangkok in March, max 1 stop, no overnight layover"*
 - *"Casablanca Montréal en juillet avec un stopover de 2 jours à Lisbonne"*
 
-If a filter leaves no flight, the skill says so and shows the closest
-options (e.g. "no direct flight; best with 1 stop").
+What can be filtered depends on the connector. If a filter leaves no flight,
+the skill says so and shows the closest options.
 
 Forgot something? After the results, just reply "à deux, aller simple": the
 search runs again with the new settings. Prices shown are always the total
@@ -128,30 +101,35 @@ for all travellers.
 
 1. **Quick mode.** Defaults: 1 adult, economy, round trip, ±3 days, city
    codes (PAR, LON, NYC…) to cover every airport.
-2. **Search.** Every flight connector available to the agent, in parallel
-   (lastminute.com, eDreams, Expedia, SlickTrip…). With a browser tool (e.g.
-   Claude in Chrome) it **always** compares with **Skyscanner** and **Google
-   Flights** too, and shows a side-by-side price table for the same flights.
+2. **Search.** Every flight connector available to the agent, in parallel.
+   When two or more answer, the same flights are shown side by side.
 3. **Robust.** One retry per source, then it reports the failure in one line
-   and continues. It never bypasses logins, captchas or site protections.
-4. **Group and rank.** Duplicate fares merged, cheapest / fastest / best
-   balance picked.
+   and continues. It never bypasses logins, captchas or protections.
+4. **Group and rank.** Duplicate fares merged; facts that matter highlighted,
+   within each tool's own rules.
 5. **Present.** Compact table, each tool's display rules respected (exact
    price, unmodified booking link).
 
 Booking links come from partner sites and may contain tracking parameters;
 the skill says so and does not alter them.
 
-## Supported services
+## Why no website scraping?
+
+Versions up to 1.12 read comparison websites through a browser tool. The
+terms of those sites restrict automated access without written permission, so
+version 2.0 removed it. To compare with a website, open it yourself and paste
+the prices into the chat: the skill adds them to the table, labelled as your
+figures.
+
+## Supported connectors
 
 Tools are detected automatically. See
 [`references/sources.md`](skills/flight-deals/references/sources.md).
 
 | Type | Examples |
 |---|---|
-| Flight connectors | lastminute.com, eDreams, SlickTrip, Expedia |
+| Flight connectors | lastminute.com, Expedia, eDreams, SlickTrip |
 | Hotel / package connectors | Booking.com, Trivago, lastminute.com, eDreams |
-| Browser (optional) | Google Flights, Skyscanner, Trip.com, Kayak, airline sites |
 | Storage / calendar | Google Drive & Sheets, Notion, Calendar |
 | Scheduling | Scheduled tasks for price alerts |
 
@@ -162,19 +140,14 @@ calendar hold.
 
 ## Pro version
 
-[**Flight Deals Pro**](https://www.agensi.io/skills/flight-deals-pro) ($9.99,
-one-time, on Agensi) adds, on top of everything here:
+[**Flight Deals Pro**](https://www.agensi.io/skills/flight-deals-pro) (on
+Agensi) adds, on top of everything here:
 
-- **Real total with bags** for every traveller, read from the comparators'
-  own bag filters (Skyscanner, Kayak). Missing fees are marked "to check".
-- **Who sells the fare**: agency or airline, with the direct airline price.
-  In our tests the same flight was 1 091 € through an agency and 1 217 € direct.
-- **Kayak and Trip.com** as extra sources, quick or full search chosen
-  automatically.
-- **Cheapest days of a month**, from the Google Flights and Skyscanner price
-  calendars, then confirmed with a full search.
-- **Group meeting point**: the cheapest destination for people leaving from
-  different cities.
+- **Real total with bags** for every traveller, from fees you can verify.
+  Missing fees are marked "to check", never guessed.
+- **Date comparison**: prices across several dates of a month.
+- **Group meeting point**: where people leaving from different cities can meet
+  for the lowest group total found.
 - **Delay and cancellation rights (EU261 / UK261)**: eligibility, amount and
   a draft claim you send yourself.
 
@@ -183,7 +156,8 @@ one-time, on Agensi) adds, on top of everything here:
 - Never books or pays without explicit confirmation
 - Never types payment, passport or login details
 - Never invents prices, schedules or availability
-- Never bypasses logins, captchas or site protections
+- Never scrapes or automates travel websites
+- Never bypasses logins, captchas or protections
 - Never removes or alters a tool's booking link
 
 ## Repository layout
@@ -191,11 +165,11 @@ one-time, on Agensi) adds, on top of everything here:
 ```
 flight-deals/
 ├── README.md / README.fr.md / CHANGELOG.md / LICENSE
-├── assets/                     # banner, comparison and demo images
+├── assets/                     # banner
 └── skills/flight-deals/
     ├── SKILL.md
     └── references/
-        ├── sources.md              # sources + Google Flights procedure
+        ├── sources.md              # connectors and rules
         ├── iata-codes.md           # city & airport codes
         ├── comparison-checklist.md
         ├── price-alerts.md
@@ -204,7 +178,7 @@ flight-deals/
 
 ## Contributing
 
-Issues and pull requests welcome: new sources (a row in `sources.md`), new
+Issues and pull requests welcome: new connectors (a row in `sources.md`), new
 city codes (`iata-codes.md`), regional tips, translations.
 
 ## License

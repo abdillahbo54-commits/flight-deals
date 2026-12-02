@@ -17,8 +17,9 @@ today, and a weekly check.
 1. Run a baseline search now and record: date, best price, source, itinerary.
 2. Create a scheduled task (the session's scheduling tool) whose prompt is
    fully self-contained: route, dates, passengers, filters, baseline price,
-   target, the sources to check, and the reporting rule below. Each run starts
-   with no memory of this conversation.
+   target, the flight connectors to use, and the reporting rule below. Say in
+   the prompt that travel websites are never browsed or scraped. Each run
+   starts with no memory of this conversation.
 3. Tell the user the schedule, the target and how to stop it.
 
 If no scheduling tool is available, say so and offer a manual re-check command
